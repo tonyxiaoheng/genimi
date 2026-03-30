@@ -21,7 +21,6 @@
             -webkit-font-smoothing: antialiased;
         }
         
-        /* 毛玻璃面板通用样式 */
         .glass-panel {
             background: var(--apple-panel);
             backdrop-filter: blur(24px);
@@ -29,39 +28,86 @@
             border: 1px solid var(--apple-border);
         }
 
-        /* 侧边栏适配与动画 */
         .sidebar { 
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s; 
-            width: 280px; 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+            width: 280px;
+            max-width: 280px;
             flex-shrink: 0;
             z-index: 40;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
-        @media (max-width: 768px) {
-            .sidebar { position: fixed; height: 100%; transform: translateX(-100%); border-right: none; }
-            .sidebar.mobile-open { transform: translateX(0); }
-        }
-        .sidebar.closed { width: 0; opacity: 0; border-right-width: 0; margin-left: -280px; }
 
-        /* 聊天滚动条美化 */
+        .sidebar.closed { 
+            width: 0; 
+            max-width: 0;
+            opacity: 0; 
+            border-right-width: 0;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { 
+                position: fixed; 
+                height: 100%; 
+                transform: translateX(-100%); 
+                border-right: none;
+                width: 280px !important;
+                max-width: 280px !important;
+                opacity: 1 !important;
+            }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .sidebar.closed { transform: translateX(-100%); width: 280px; max-width: 280px; opacity: 1; }
+        }
+
         .chat-container::-webkit-scrollbar { width: 6px; }
         .chat-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
         
-        /* 输入区 */
-        .input-area { 
-            background: rgba(40, 40, 42, 0.6); 
-            backdrop-filter: blur(20px); 
+        .input-wrapper {
+            background: rgba(30, 30, 32, 0.8);
+            backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-radius: 28px; 
-            border: 1px solid rgba(255,255,255,0.15); 
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            transition: all 0.3s ease;
         }
-        .input-area:focus-within { 
-            background: rgba(50, 50, 52, 0.8); 
-            border-color: rgba(255,255,255,0.3); 
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        .input-wrapper:focus-within {
+            border-color: rgba(255,255,255,0.25);
+            background: rgba(45, 45, 47, 0.9);
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 12px 40px rgba(0,0,0,0.5);
         }
 
-        /* 消息气泡 */
+        .attachment-slot {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s;
+        }
+        .attachment-slot:hover { transform: scale(1.02); }
+        .remove-file-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            z-index: 10;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .remove-file-btn:hover { background: #ff453a; }
+
         .user-msg-container { display: flex; justify-content: flex-end; width: 100%; margin-bottom: 24px; }
         .user-msg { 
             background-color: var(--apple-blue); 
@@ -82,7 +128,6 @@
         .ai-msg code { background-color: rgba(255,255,255,0.1); padding: 3px 6px; border-radius: 6px; color: #ff9f0a; font-family: ui-monospace, monospace; }
         .ai-msg pre { background-color: #1c1c1e; padding: 16px; border-radius: 14px; margin: 12px 0; overflow-x: auto; border: 1px solid rgba(255,255,255,0.05); }
         
-        /* 附件菜单动效 */
         #attachment-menu { 
             transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); 
             pointer-events: none; 
@@ -96,7 +141,6 @@
             pointer-events: auto; 
         }
 
-        /* 弹窗遮罩 */
         .modal-overlay { 
             position: fixed; inset: 0; 
             background: rgba(0,0,0,0.6); 
@@ -105,37 +149,34 @@
             opacity: 0; transition: opacity 0.3s;
         }
         .modal-overlay.show { opacity: 1; display: flex; }
-        .modal-content { 
-            transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .modal-overlay.show .modal-content { transform: scale(1); }
         
-        .img-preview { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); }
-        
-        /* 移动端遮罩 */
         #mobile-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 30; backdrop-filter: blur(2px);
         }
         @media (max-width: 768px) { #mobile-overlay.active { display: block; } }
+
+        .generated-image {
+            border-radius: 16px;
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 100%;
+            cursor: zoom-in;
+            display: block;
+        }
     </style>
 </head>
 <body class="flex h-screen overflow-hidden">
 
-    <!-- 移动端侧边栏遮罩 -->
     <div id="mobile-overlay" onclick="toggleSidebar()"></div>
 
-    <!-- 邮件设置弹窗 -->
     <div id="email-modal" class="modal-overlay">
         <div class="modal-content glass-panel p-6 rounded-3xl w-[90%] max-w-[400px] shadow-2xl">
-            <div id="email-modal-body">
-                <!-- 动态渲染内容 -->
-            </div>
+            <div id="email-modal-body"></div>
         </div>
     </div>
 
-    <!-- 侧边栏 -->
-    <aside id="sidebar" class="sidebar flex flex-col border-r border-white/10 glass-panel">
-        <div class="flex flex-col height-full h-full">
+    <aside id="sidebar" class="sidebar border-r border-white/10 glass-panel">
+        <div class="flex flex-col h-full w-[280px]">
             <div class="p-4 pt-6">
                 <button onclick="saveAndNewChat()" class="flex items-center gap-3 w-full p-3 rounded-2xl bg-white/10 hover:bg-white/20 transition-all duration-200 whitespace-nowrap shadow-sm">
                     <i class="fas fa-plus text-blue-400"></i>
@@ -147,11 +188,11 @@
                 <div id="history-list" class="space-y-1"></div>
             </div>
             <div class="p-3 border-t border-white/10 space-y-1 pb-6">
-                <button onclick="openEmailModal()" class="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/10 transition-colors text-sm">
+                <button onclick="openEmailModal()" class="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/10 transition-colors text-sm whitespace-nowrap">
                     <div class="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="fas fa-envelope text-blue-400"></i></div>
                     <span id="email-menu-text" class="font-medium">邮件早报订阅</span>
                 </button>
-                <button onclick="alert('系统设置开发中...')" class="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/10 transition-colors text-sm">
+                <button onclick="alert('系统设置开发中...')" class="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/10 transition-colors text-sm whitespace-nowrap">
                     <div class="w-7 h-7 rounded-full bg-gray-500/20 flex items-center justify-center"><i class="fas fa-cog text-gray-400"></i></div>
                     <span class="font-medium">通用设置</span>
                 </button>
@@ -159,9 +200,7 @@
         </div>
     </aside>
 
-    <!-- 主界面 -->
     <main class="flex-1 flex flex-col relative min-w-0 bg-[#000000]">
-        <!-- 顶部导航 -->
         <header class="px-6 py-4 flex justify-between items-center glass-panel absolute top-0 w-full z-20 border-b-0">
             <div class="flex items-center gap-4">
                 <button onclick="toggleSidebar()" class="text-gray-300 hover:text-white transition-colors text-lg">
@@ -185,7 +224,6 @@
             <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 cursor-pointer shadow-lg shadow-blue-500/20 border border-white/20"></div>
         </header>
 
-        <!-- 聊天区域 -->
         <div id="chat-container" class="flex-1 overflow-y-auto p-4 md:px-20 lg:px-48 xl:px-64 space-y-6 pt-24 pb-32">
             <div id="welcome-screen" class="h-full flex flex-col items-center justify-center text-center">
                 <div class="w-20 h-20 mb-6 rounded-full bg-gradient-to-tr from-blue-500 via-purple-500 to-red-500 animate-pulse blur-xl opacity-50 absolute"></div>
@@ -194,11 +232,9 @@
             </div>
         </div>
 
-        <!-- 输入区域 -->
         <div class="absolute bottom-0 w-full p-4 md:px-20 lg:px-48 xl:px-64 bg-gradient-to-t from-black via-black/80 to-transparent pt-10">
-            <div class="input-area p-2 shadow-2xl relative mb-4">
+            <div class="input-wrapper flex flex-col p-2 relative">
                 
-                <!-- 优化后的弹窗菜单 -->
                 <div id="attachment-menu" class="absolute bottom-[calc(100%+12px)] left-0 glass-panel rounded-2xl overflow-hidden w-44 z-50 shadow-2xl">
                     <button onclick="triggerFileInput('image/*')" class="w-full text-left px-4 py-3.5 hover:bg-white/10 flex items-center gap-3 transition-colors">
                         <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="far fa-image text-blue-400"></i></div> 
@@ -210,22 +246,28 @@
                     </button>
                 </div>
 
-                <div id="preview-bar" class="flex gap-3 px-3 empty:hidden mb-2 overflow-x-auto pt-2 pb-1"></div>
+                <div id="preview-bar" class="flex flex-wrap gap-2 px-2 empty:hidden mb-2 pt-1 border-b border-white/5 pb-2"></div>
                 
-                <div class="flex items-end gap-2 px-2 py-1 relative z-10">
-                    <button onclick="toggleAttachmentMenu(event)" class="p-3 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-all duration-200 focus:outline-none">
-                        <i class="fas fa-plus text-xl"></i>
+                <div class="flex items-end gap-2 px-1">
+                    <button onclick="toggleAttachmentMenu(event)" class="p-3 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-all flex-shrink-0">
+                        <i class="fas fa-plus text-lg"></i>
                     </button>
                     <input type="file" id="file-input" multiple hidden>
-                    <textarea id="user-input" rows="1" placeholder="在此输入提示词..." 
-                        class="flex-1 bg-transparent border-none focus:outline-none py-3 text-[17px] resize-none min-h-[50px] max-h-40 placeholder-gray-500 leading-relaxed"
+                    
+                    <textarea id="user-input" rows="1" placeholder="发送消息或生成图片..." 
+                        class="flex-1 bg-transparent border-none focus:outline-none py-3 text-[16px] resize-none min-h-[44px] max-h-48 placeholder-gray-500 leading-relaxed"
                         onkeydown="handleKeyPress(event)"></textarea>
                     
-                    <!-- 发送/暂停按钮 -->
-                    <button id="send-btn" onclick="sendMessage()" class="p-3 w-12 h-12 flex items-center justify-center bg-white text-black hover:bg-gray-200 rounded-full transition-all duration-200 shadow-md">
-                        <i class="fas fa-arrow-up text-lg"></i>
-                    </button>
+                    <div class="flex items-center gap-2 pb-1.5 pr-1">
+                        <button id="send-btn" onclick="sendMessage()" class="w-10 h-10 flex items-center justify-center bg-white text-black hover:bg-gray-200 rounded-full transition-all shadow-md flex-shrink-0">
+                            <i class="fas fa-arrow-up text-md"></i>
+                        </button>
+                    </div>
                 </div>
+            </div>
+            <div id="status-bar" class="mt-2 px-4 text-[11px] text-gray-600 flex justify-between">
+                <span>Gemini 可能会出错。请核查重要信息。</span>
+                <span id="token-counter"></span>
             </div>
         </div>
     </main>
@@ -234,14 +276,13 @@
         let currentModel = 'gemini-1.5-flash';
         let uploadedFiles = [];
         let chatHistory = JSON.parse(localStorage.getItem('gemini_history') || '[]');
-        let abortController = null; // 用于中断请求
+        let abortController = null;
 
         window.onload = () => {
             renderHistory();
             updateEmailMenuText();
         };
 
-        // UI 交互
         function toggleSidebar() { 
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('mobile-overlay');
@@ -259,7 +300,6 @@
             const btnIcon = e.currentTarget.querySelector('i');
             menu.classList.toggle('open'); 
             btnIcon.style.transform = menu.classList.contains('open') ? 'rotate(45deg)' : 'rotate(0deg)';
-            btnIcon.style.transition = 'transform 0.2s ease';
         }
         
         document.addEventListener('click', () => { 
@@ -281,10 +321,60 @@
             } 
         }
 
-        // 邮件订阅系统 (带取消订阅)
+        document.getElementById('file-input').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            const previewBar = document.getElementById('preview-bar');
+
+            files.forEach(file => {
+                if (uploadedFiles.some(f => f.name === file.name)) return;
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const fileObj = { 
+                        id: Date.now() + Math.random(),
+                        type: file.type, 
+                        name: file.name, 
+                        data: ev.target.result 
+                    };
+                    uploadedFiles.push(fileObj);
+                    
+                    const slot = document.createElement('div');
+                    slot.className = 'attachment-slot animate-[scaleIn_0.2s_ease-out]';
+                    slot.dataset.id = fileObj.id;
+                    
+                    let content = '';
+                    if (file.type.startsWith('image/')) {
+                        content = `<img src="${ev.target.result}" class="w-full h-full object-cover">`;
+                    } else {
+                        content = `<div class="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-white/5">
+                                    <i class="fas fa-file-alt text-lg text-blue-400 mb-0.5"></i>
+                                    <span class="text-[9px] text-gray-400 truncate w-full px-1">${file.name}</span>
+                                   </div>`;
+                    }
+
+                    slot.innerHTML = `
+                        <div class="remove-file-btn" onclick="removeFile('${fileObj.id}')">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        ${content}
+                    `;
+                    previewBar.appendChild(slot);
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        });
+
+        function removeFile(id) {
+            uploadedFiles = uploadedFiles.filter(f => f.id.toString() !== id.toString());
+            const slot = document.querySelector(`.attachment-slot[data-id="${id}"]`);
+            if (slot) slot.remove();
+        }
+
         function updateEmailMenuText() {
             const isSubscribed = localStorage.getItem('gemini_email_sub');
-            document.getElementById('email-menu-text').innerText = isSubscribed ? '管理邮件订阅' : '邮件早报订阅';
+            const menuText = document.getElementById('email-menu-text');
+            if(menuText) menuText.innerText = isSubscribed ? '管理邮件订阅' : '邮件早报订阅';
         }
 
         function openEmailModal() { 
@@ -320,13 +410,11 @@
                     </div>
                     <div class="flex justify-end gap-3">
                         <button onclick="closeEmailModal()" class="px-5 py-2.5 text-gray-400 hover:text-white transition-colors">取消</button>
-                        <button onclick="submitEmailSubscription()" class="px-6 py-2.5 bg-white text-black hover:bg-gray-200 rounded-xl font-medium shadow-lg transition-all">开启订阅</button>
+                        <button onclick="submitEmailSubscription(event)" class="px-6 py-2.5 bg-white text-black hover:bg-gray-200 rounded-xl font-medium shadow-lg transition-all">开启订阅</button>
                     </div>
                 `;
             }
-            
             modal.style.display = 'flex';
-            // Trigger animation frame for CSS transition
             setTimeout(() => modal.classList.add('show'), 10);
         }
 
@@ -336,56 +424,36 @@
             setTimeout(() => modal.style.display = 'none', 300);
         }
 
-        async function submitEmailSubscription() {
+        async function submitEmailSubscription(event) {
             const email = document.getElementById('email-input').value;
             if (!email || !email.includes('@')) { alert('请输入有效的邮箱地址'); return; }
-            
-            // UI 反馈
             const btn = event.target;
-            const originalText = btn.innerText;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 设置中';
             btn.disabled = true;
-
             try {
-                // 原有 Webhook 请求[cite: 1]
-                const response = await fetch('https://cncloud.uk/webhook/genimi-chat', {
+                await fetch('https://cncloud.uk/webhook/genimi-chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action: 'subscribe_daily_report', email: email })
                 });
-                
-                // 成功后持久化本地状态
                 localStorage.setItem('gemini_email_sub', 'true');
                 localStorage.setItem('gemini_email_addr', email);
                 updateEmailMenuText();
                 closeEmailModal();
             } catch (e) { 
-                alert('设置失败，请稍后重试'); 
-                btn.innerHTML = originalText;
+                alert('设置失败'); 
+                btn.innerHTML = '开启订阅';
                 btn.disabled = false;
             }
         }
 
         async function cancelSubscription() {
-            if(!confirm("确定要取消订阅每日早报吗？")) return;
-            const email = localStorage.getItem('gemini_email_addr');
-            try {
-                // 模拟发送取消请求至后端
-                await fetch('https://cncloud.uk/webhook/genimi-chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'unsubscribe_daily_report', email: email })
-                }).catch(e => console.log("后端忽略")); // 即使后端无对应接口，前端也清理状态
-                
-                localStorage.removeItem('gemini_email_sub');
-                updateEmailMenuText();
-                closeEmailModal();
-            } catch(e) {
-                alert("取消失败");
-            }
+            if(!confirm("确定要取消订阅吗？")) return;
+            localStorage.removeItem('gemini_email_sub');
+            updateEmailMenuText();
+            closeEmailModal();
         }
 
-        // 历史记录
         function renderHistory() {
             const list = document.getElementById('history-list');
             list.innerHTML = chatHistory.map((item, index) => `
@@ -401,7 +469,7 @@
             const messages = chatContainer.querySelectorAll('.user-msg');
             if (messages.length > 0) {
                 const firstMsg = messages[0].innerText.replace(/\[文件:.*?\]/g, '').trim();
-                const title = firstMsg.substring(0, 15) || "附带文件的对话";
+                const title = firstMsg.substring(0, 15) || "新对话";
                 chatHistory.unshift({ title: title, html: chatContainer.innerHTML, date: new Date().getTime() });
                 if (chatHistory.length > 15) chatHistory.pop();
                 localStorage.setItem('gemini_history', JSON.stringify(chatHistory));
@@ -416,30 +484,9 @@
             }
         }
 
-        // 文件处理
-        document.getElementById('file-input').addEventListener('change', function(e) {
-            const files = e.target.files;
-            for (let file of files) {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    uploadedFiles.push({ type: file.type, name: file.name, data: ev.target.result });
-                    const wrapper = document.createElement('div');
-                    wrapper.className = 'relative flex-shrink-0 group';
-                    const removeBtn = `<button onclick="this.parentElement.remove(); uploadedFiles = uploadedFiles.filter(f => f.name !== '${file.name}')" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><i class="fas fa-times"></i></button>`;
-                    
-                    wrapper.innerHTML = file.type.startsWith('image/') 
-                        ? `<img src="${ev.target.result}" class="img-preview shadow-sm">${removeBtn}` 
-                        : `<div class="img-preview flex flex-col items-center justify-center bg-white/10 text-[10px] p-2 text-center break-all shadow-sm"><i class="fas fa-file-alt text-xl mb-1 text-gray-400"></i><span class="truncate w-full">${file.name}</span></div>${removeBtn}`;
-                    document.getElementById('preview-bar').appendChild(wrapper);
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-
-        // 输入框高度自适应
         document.getElementById('user-input').addEventListener('input', function() {
             this.style.height = 'auto';
-            this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+            this.style.height = Math.min(this.scrollHeight, 192) + 'px';
         });
 
         function switchModel(modelId) {
@@ -447,13 +494,11 @@
             document.getElementById('current-model-name').innerText = modelId.includes('pro') ? 'Gemini 1.5 Pro' : 'Gemini 1.5 Flash';
         }
 
-        // 核心发送与终止逻辑
         function stopMessage() {
-            if (abortController) {
-                abortController.abort();
-            }
+            if (abortController) abortController.abort();
         }
 
+        // 修改后的核心发送逻辑
         async function sendMessage() {
             const input = document.getElementById('user-input');
             const text = input.value.trim();
@@ -465,21 +510,18 @@
             const welcomeScreen = document.getElementById('welcome-screen');
             if(welcomeScreen) welcomeScreen.style.display = 'none';
 
-            // 1. 显示用户消息
             const userContainer = document.createElement('div');
             userContainer.className = 'user-msg-container animate-[fadeIn_0.3s_ease-out]';
             let fileHints = uploadedFiles.map(f => `<div class="text-xs text-blue-200 mb-1 opacity-80"><i class="fas fa-paperclip"></i> ${f.name}</div>`).join('');
-            userContainer.innerHTML = `<div class="user-msg">${fileHints}${text || (uploadedFiles.length > 0 ? "请分析以上文件" : "")}</div>`;
+            userContainer.innerHTML = `<div class="user-msg">${fileHints}${text || "分析这些文件"}</div>`;
             chatContainer.appendChild(userContainer);
             
-            // 备份并清空输入状态
             const filesToSend = [...uploadedFiles];
             input.value = '';
             input.style.height = 'auto';
             uploadedFiles = [];
             previewBar.innerHTML = '';
 
-            // 2. 显示思考状态
             const aiContainer = document.createElement('div');
             aiContainer.className = 'ai-msg-container';
             aiContainer.innerHTML = `<div class="ai-avatar shadow-md"></div><div class="ai-msg"><div class="flex items-center gap-2 text-gray-400"><i class="fas fa-circle-notch fa-spin"></i> 正在思考...</div></div>`;
@@ -487,12 +529,11 @@
             const aiMsgDiv = aiContainer.querySelector('.ai-msg');
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
-            // 3. 切换发送按钮为停止按钮
             const sendBtn = document.getElementById('send-btn');
-            sendBtn.innerHTML = '<i class="fas fa-stop text-lg text-black"></i>';
+            sendBtn.innerHTML = '<i class="fas fa-stop text-lg"></i>';
             sendBtn.onclick = stopMessage;
-            // Apple style red stop pulse
             sendBtn.classList.replace('bg-white', 'bg-red-400');
+            sendBtn.classList.replace('text-black', 'text-white');
             
             abortController = new AbortController();
 
@@ -512,21 +553,35 @@
                 });
 
                 const data = await response.json();
+                // 1. 兼容 n8n 可能返回数组或对象的情况
                 const result = Array.isArray(data) ? data[0] : data;
-                let aiRawText = result.output || result.text || result.message || (result.content?.parts?.[0]?.text) || "未收到有效回复";
                 
-                aiMsgDiv.innerHTML = marked.parse(aiRawText);
+                // 2. 提取文字内容
+                let aiRawText = result.output || result.text || result.message || (result.content?.parts?.[0]?.text) || "";
+                
+                // 3. 提取图片内容 (针对序列化后的 image_url 字段)
+                let imageHtml = "";
+                if (result.image_url) {
+                    imageHtml = `<img src="${result.image_url}" class="generated-image shadow-2xl mt-4" onclick="window.open(this.src)">`;
+                }
+
+                // 4. 空响应兜底
+                if (!aiRawText && !imageHtml) aiRawText = "未收到有效回复";
+                
+                // 5. 渲染页面
+                aiMsgDiv.innerHTML = marked.parse(aiRawText) + imageHtml;
+
             } catch (error) {
                 if (error.name === 'AbortError') {
-                    aiMsgDiv.innerHTML = `<span class="text-gray-400 italic">已暂停回答。</span>`;
+                    aiMsgDiv.innerHTML = `<span class="text-gray-400 italic">已暂停。</span>`;
                 } else {
                     aiMsgDiv.innerHTML = `<span class="text-red-400">连接错误: ${error.message}</span>`;
                 }
             } finally {
-                // 恢复发送按钮
-                sendBtn.innerHTML = '<i class="fas fa-arrow-up text-lg"></i>';
+                sendBtn.innerHTML = '<i class="fas fa-arrow-up text-md"></i>';
                 sendBtn.onclick = sendMessage;
                 sendBtn.classList.replace('bg-red-400', 'bg-white');
+                sendBtn.classList.replace('text-white', 'text-black');
                 abortController = null;
                 chatContainer.scrollTop = chatContainer.scrollHeight;
             }
